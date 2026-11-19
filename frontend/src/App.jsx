@@ -1,3 +1,4 @@
+import EmailDeliveryPanel from './components/EmailDeliveryPanel.jsx';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './styles/App.css';
 import FeedbackSurvey from './components/FeedbackSurvey.jsx';
@@ -691,6 +692,7 @@ function AdminDashboard({ user, onLogout, data, globalSignups, globalRequests, g
 
       {activeTab === 'deadlines' && (
         <>
+          <EmailDeliveryPanel />
           <div className="grid grid-260 deadline-grid section-gap-lg">
             <DeadlineCard
               id="deadline-signup" title="Sign-up deadline"

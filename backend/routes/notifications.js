@@ -5,7 +5,8 @@ const { Notification } = require("../models");
 const { badRequest, notFound } = require("../middleware/errors");
 
 const router = express.Router();
-const present = ({ _id, __v, ...n }) => ({ ...n, id: String(_id) });
+const present = ({ _id, __v, email_delivery, ...n }) => ({ ...n, id: String(_id),
+  email_status: email_delivery?.status });
 
 // GET /api/notifications?archived=true|false
 router.get("/", async (req, res) => {

@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const { env } = require("./config/env");
 const { createApp } = require("./app");
 
+const { startEmailWorker, stopEmailWorker } = require("./services/notificationEmail");
+
 let server;
 
 async function startServer() {
@@ -18,6 +20,8 @@ async function startServer() {
     console.warn("JWT_SECRET is not set in backend/.env; using a development-only secret.");
   }
 
+  startEmailWorker();
+
   server = createApp().listen(env.port, env.host, () => {
     console.log(`Assessment Helper API listening on http://${env.host}:${env.port}.`);
   });
@@ -32,6 +36,7 @@ async function stopServer(signal) {
     });
   }
 
+  await stopEmailWorker();
   await mongoose.disconnect();
   process.exit(0);
 }

@@ -101,6 +101,9 @@ export const api = {
   outstanding: (term) => request('GET', `/reports/outstanding-observations${q({ term })}`),
   unmatched: (term, includeAllDue) => request('GET', `/reports/unmatched-faculty${q({ term, include: includeAllDue ? 'all_due' : undefined })}`),
 
+  emailStatus: () => request('GET', '/email/status'),
+  sendTestEmail: () => request('POST', '/email/test', {}),
+
   // 8. Notifications
   notifications: () => request('GET', '/notifications'),
   markRead: (id) => request('PATCH', `/notifications/${enc(id)}/read`),

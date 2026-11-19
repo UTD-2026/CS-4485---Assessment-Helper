@@ -1,10 +1,12 @@
-// In-app notifications (no email delivery yet).
+// Save inbox notifications and their email work together in MongoDB.
 const { Notification, Professor } = require("../models");
+const { initialDelivery, kickEmailWorker } = require("./notificationEmail");
 
 async function notify(recipients, message, type = "info") {
   const list = [...new Set([].concat(recipients).filter(Boolean))];
   if (!list.length) return;
-  await Notification.insertMany(list.map((recipient_email) => ({ recipient_email, message, type })));
+  await Notification.insertMany(list.map((recipient_email) => ({ recipient_email, message, type, email_delivery: initialDelivery() })));
+  kickEmailWorker();
 }
 
 /** Send to every Assessment Committee member. */
