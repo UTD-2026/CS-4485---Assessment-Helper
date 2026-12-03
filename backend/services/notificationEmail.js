@@ -4,7 +4,7 @@ function configuration(env = process.env) {
   const missing = [];
   if (!env.BREVO_API_KEY?.trim()) missing.push('BREVO_API_KEY');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.BREVO_SENDER_EMAIL || '')) missing.push('BREVO_SENDER_EMAIL');
-  if (!/^[^\s@]+@gmail\.com$/i.test(env.EMAIL_TEST_RECIPIENT || '')) missing.push('EMAIL_TEST_RECIPIENT (personal Gmail)');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.EMAIL_TEST_RECIPIENT || '')) missing.push('EMAIL_TEST_RECIPIENT (valid email address)');
   if (!/^https?:\/\//.test(env.APP_URL || '')) missing.push('APP_URL');
   const enabled = env.EMAIL_ENABLED === 'true';
   return { enabled, ready: enabled && !missing.length, missing,
@@ -30,7 +30,7 @@ async function sendEmail(notification, { env = process.env, fetchImpl = fetch } 
         sender: { email: env.BREVO_SENDER_EMAIL, name: env.BREVO_SENDER_NAME || 'Assessment Helper' },
         to: [{ email: env.EMAIL_TEST_RECIPIENT }],
         subject: '[DEMO] Assessment Helper notification',
-        textContent: `Demo notification for ${notification.recipient_email}\n\n${notification.message}\n\nOpen Assessment Helper: ${env.APP_URL}\n\nThis copy was routed only to the configured personal Gmail.`,
+        textContent: `Demo notification for ${notification.recipient_email}\n\n${notification.message}\n\nOpen Assessment Helper: ${env.APP_URL}\n\nThis copy was routed only to the configured test inbox.`,
       }),
       signal: AbortSignal.timeout(15000),
     });

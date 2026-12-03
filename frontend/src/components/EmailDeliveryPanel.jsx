@@ -33,7 +33,7 @@ export default function EmailDeliveryPanel() {
 
   return <section className="card section-gap-lg">
     <h3>Email notifications</h3>
-    <p>Copies of new inbox notifications go only to your personal Gmail.</p>
+    <p>Copies of new inbox notifications go only to your test inbox.</p>
     <p>{status ? `${status.ready ? 'Ready' : status.enabled ? 'Setup incomplete' : 'Disabled'}${status.destination ? ` · ${status.destination}` : ''}` : 'Checking email settings…'}</p>
     {status?.missing.length > 0 && <p className="muted">Fill in backend settings: {status.missing.join(', ')}</p>}
     <div className="row">
@@ -43,7 +43,7 @@ export default function EmailDeliveryPanel() {
     {message && <p role="status">{message}</p>}
     {error && <p role="alert">{error}</p>}
     {status?.records.length > 0 && <>
-      <p className="muted">Accepted means Brevo accepted the request. Confirm delivery in Gmail or Brevo logs. Status refreshes every 10 seconds.</p>
+      <p className="muted">Accepted means Brevo accepted the request. Confirm delivery in your email inbox or Brevo logs. Status refreshes every 10 seconds.</p>
       <ul>{status.records.map(record => <li key={record._id}>
         {new Date(record.created_at).toLocaleString()} — {record.email_delivery.status}
         {record.email_delivery.error && `: ${record.email_delivery.error}`}

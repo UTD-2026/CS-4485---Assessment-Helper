@@ -3,19 +3,19 @@ const assert = require('node:assert/strict');
 const { configuration, initialDelivery, sendEmail, kickEmailWorker } = require('../services/notificationEmail');
 const { Notification } = require('../models');
 const env = { EMAIL_ENABLED: 'true', BREVO_API_KEY: 'test-key', BREVO_SENDER_EMAIL: 'verified@example.com',
-  EMAIL_TEST_RECIPIENT: 'demo@gmail.com', APP_URL: 'https://example.com' };
+  EMAIL_TEST_RECIPIENT: 'sxs230393@utdallas.edu', APP_URL: 'https://example.com' };
 const notification = { recipient_email: 'faculty@example.edu', message: 'Your observation was scheduled.', email_delivery: initialDelivery(env) };
 
-test('configuration requires explicit enablement and a personal Gmail destination', () => {
+test('configuration requires explicit enablement and a valid email destination', () => {
   assert.equal(configuration(env).ready, true);
   assert.equal(configuration({ ...env, EMAIL_ENABLED: 'false' }).ready, false);
-  assert.equal(configuration({ ...env, EMAIL_TEST_RECIPIENT: 'faculty@example.edu' }).ready, false);
+  assert.equal(configuration({ ...env, EMAIL_TEST_RECIPIENT: 'invalid-address' }).ready, false);
   assert.equal(initialDelivery({}).status, 'disabled');
-  assert.equal(configuration(env).destination, 'd***@gmail.com');
+  assert.equal(configuration(env).destination, 's***@utdallas.edu');
   assert.equal(JSON.stringify(configuration(env)).includes('test-key'), false);
 });
 
-test('Brevo always receives the configured Gmail, with the notification text', async () => {
+test('Brevo always receives the configured test inbox, with the notification text', async () => {
   let body;
   const result = await sendEmail(notification, { env, fetchImpl: async (url, options) => {
     assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
@@ -23,7 +23,7 @@ test('Brevo always receives the configured Gmail, with the notification text', a
     body = JSON.parse(options.body);
     return { ok: true, json: async () => ({ messageId: 'provider-id' }) };
   } });
-  assert.deepEqual(body.to, [{ email: 'demo@gmail.com' }]);
+  assert.deepEqual(body.to, [{ email: 'sxs230393@utdallas.edu' }]);
   assert.match(body.textContent, /Your observation was scheduled/);
   assert.deepEqual(result, { status: 'accepted', message_id: 'provider-id' });
 });

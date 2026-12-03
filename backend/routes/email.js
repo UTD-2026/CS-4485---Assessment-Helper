@@ -16,8 +16,8 @@ router.post('/test', async (req, res) => {
   if (!configuration().ready) return res.status(503).json({ error: 'Enable email and complete the missing backend environment variables first.' });
   if (Date.now() - lastTest < 60000) return res.status(429).json({ error: 'Wait one minute before sending another test.' });
   lastTest = Date.now();
-  await notify(req.user.email, 'This is a test of Assessment Helper email notifications. Your personal Gmail is the only delivery destination.', 'email-test');
-  res.status(202).json({ data: { message: 'Test queued. Check delivery status, then your Gmail inbox and spam folder.' } });
+  await notify(req.user.email, 'This is a test of Assessment Helper email notifications. Your test inbox is the only delivery destination.', 'email-test');
+  res.status(202).json({ data: { message: 'Test queued. Check delivery status, then your email inbox and spam folder.' } });
 });
 
 module.exports = router;
