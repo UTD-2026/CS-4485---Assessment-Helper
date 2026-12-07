@@ -152,8 +152,9 @@ const notificationSchema = new Schema({
   read: { type: Boolean, default: false },
   archived: { type: Boolean, default: false },
   email_delivery: {
-    status: { type: String, enum: ['disabled', 'queued', 'sending', 'accepted', 'failed', 'uncertain'] },
+    status: { type: String, enum: ['disabled', 'queued', 'sending', 'accepted', 'failed', 'uncertain', 'skipped'] },
     destination: String,
+    summary_count: Number,
     claimed_at: Date,
     message_id: String,
     error: String,

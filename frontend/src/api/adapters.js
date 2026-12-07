@@ -176,6 +176,7 @@ export function adaptEvaluation(o) {
 
 export function adaptNotification(n) {
   return {
+    type: n.type,
     id: n.id,
     recipientId: n.recipient_email,
     message: n.message,

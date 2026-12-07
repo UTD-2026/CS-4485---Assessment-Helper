@@ -42,3 +42,17 @@ Keep the existing MONGODB_URI, JWT_SECRET and other settings. For local developm
 The existing Render services follow main. This local branch will not change the live site until it is pushed and explicitly selected for deployment or merged into main. Both frontend and backend must deploy this branch for its panel and routes to work together. Keep the existing `/api/*` rewrite to the backend.
 
 Reference: https://developers.brevo.com/docs/send-a-transactional-email
+
+## Notification email formatting
+
+All backend notification types use the same verified sender, with a subject based on the event, the unchanged inbox message, and an Open Assessment Helper button. All copies still go exclusively to EMAIL_TEST_RECIPIENT.
+
+Due/overdue signup reminders are now persisted when a professor loads their inbox data (including dashboard polling). Each professor gets at most one reminder per term and due status. This is not a scheduled all-faculty mailing: professors who never open the app do not trigger this reminder. Automatic approaching/passed-deadline notices are not part of this change.
+
+## Merge/deployment notes
+
+- Deadline broadcasts keep an individual in-app record for each participant, but create only **one summary email** per update for the configured test inbox. Other copies show `skipped`. Saving unchanged deadlines does not broadcast again. Existing queued messages are not rewritten.
+- Due reminder checks run in the background, at most once per professor every five minutes per backend process. They query that professor's sections/history. Failures do not block the inbox; a later poll retries. The persisted reminder ID prevents duplicate reminders across server restarts/processes.
+- The UTD receiver, sender, API key and enable flag must be configured separately on Render's backend; local `.env` is not deployed. Missing settings disable email without disabling the app. Set APP_URL to the deployed frontend URL.
+- Deployment does not resend old disabled/failed/uncertain records. Inspect Brevo logs for uncertain outcomes before creating another copy.
+- Before production, run the optional database integration suite against a disposable local test database using MONGODB_URI_TEST. Never point this test at the shared Atlas database: the suite wipes its test database.

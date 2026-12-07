@@ -1,3 +1,4 @@
+const { emailTemplate } = require('./emailTemplate');
 const { Notification } = require('../models');
 
 function configuration(env = process.env) {
@@ -29,8 +30,7 @@ async function sendEmail(notification, { env = process.env, fetchImpl = fetch } 
       body: JSON.stringify({
         sender: { email: env.BREVO_SENDER_EMAIL, name: env.BREVO_SENDER_NAME || 'Assessment Helper' },
         to: [{ email: env.EMAIL_TEST_RECIPIENT }],
-        subject: '[DEMO] Assessment Helper notification',
-        textContent: `Demo notification for ${notification.recipient_email}\n\n${notification.message}\n\nOpen Assessment Helper: ${env.APP_URL}\n\nThis copy was routed only to the configured test inbox.`,
+        ...emailTemplate(notification, env.APP_URL),
       }),
       signal: AbortSignal.timeout(15000),
     });

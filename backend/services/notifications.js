@@ -5,7 +5,12 @@ const { initialDelivery, kickEmailWorker } = require("./notificationEmail");
 async function notify(recipients, message, type = "info") {
   const list = [...new Set([].concat(recipients).filter(Boolean))];
   if (!list.length) return;
-  await Notification.insertMany(list.map((recipient_email) => ({ recipient_email, message, type, email_delivery: initialDelivery() })));
+  await Notification.insertMany(list.map((recipient_email, index) => ({
+    recipient_email, message, type,
+    // Demo routing: one email represents a deadline broadcast; every inbox still gets its own record.
+    email_delivery: type === 'deadline' && index > 0 ? { status: 'skipped' }
+      : { ...initialDelivery(), ...(type === 'deadline' ? { summary_count: list.length } : {}) },
+  })));
   kickEmailWorker();
 }
 

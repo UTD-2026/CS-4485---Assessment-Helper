@@ -79,10 +79,12 @@ router.post("/", requireAc, async (req, res) => {
 router.patch("/:term", requireAc, async (req, res) => {
   const cycle = await EvaluationCycle.findOne({ term: req.params.term });
   if (!cycle) throw notFound("Evaluation cycle not found.");
+  const before = JSON.stringify(presentCycle(cycle.toObject()));
   const updates = readDeadlines(req.body, true);
   if (!Object.keys(updates).length) throw badRequest(`Nothing to update. Allowed fields: ${[...DEADLINES, ...TIMES].join(", ")}.`);
   Object.assign(cycle, updates);
   readDeadlines(presentCycle(cycle.toObject()), false); // re-check ordering with the merged values
+  if (before === JSON.stringify(presentCycle(cycle.toObject()))) return res.json({ data: presentCycle(cycle.toObject()) });
   await cycle.save();
 
   const ctx = await loadTermContext(cycle.term);
