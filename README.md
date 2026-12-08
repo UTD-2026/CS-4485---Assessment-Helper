@@ -1,16 +1,8 @@
 # CS 4485 – Assessment Helper
 
-**NOTE: Everything below is subject to change, and will be constantly updating as time passes.**
-
-A centralized platform for managing faculty evaluations, course histories, and peer-observation workflows. The platform is proposed to replace manual scheduling and email coordination for a teaching staff of roughly 100 instructors by automating evaluation scheduling, generating observer lists through focus-area matching, tracking observation agreements and submissions, and presenting role-scoped dashboards to professors and the evaluation committee, with a proof-of-concept integration with the UTD Course Book API suggested for pulling course and schedule data.
-
-> **Status:** Full-stack prototype. React front end + Express/MongoDB API that follows the team's "API Endpoints" doc. Branch integration notes: [`MERGE_NOTES.md`](MERGE_NOTES.md).
+A centralized platform for managing faculty evaluations, course histories, and peer-observation workflows. The platform is proposed to replace manual scheduling and email coordination for a teaching staff by automating evaluation scheduling, generating observer lists through focus-area matching, tracking observation agreements and submissions, and presenting role-scoped dashboards to professors and the evaluation committee.
 
 ## Features
-
-**Login**
-- NetID (or UTD email) + password, checked by the API (`POST /api/auth/login`), signed token kept for the browser tab
-- Assessment Committee members open the Committee portal; all other faculty open the Professor portal
 
 **Professor Portal**
 - **My Cycle:** evaluation status from the server (Assistant: every calendar year; Associate/Full: every two years) and Step 1 course sign-up, which enters the observer pool and generates the observer list
@@ -29,13 +21,39 @@ A centralized platform for managing faculty evaluations, course histories, and p
 - **Template Editor:** per-term evaluation criteria saved to `backend/templates/<term>.json`
 - **Digital Evaluations** and anonymous **Survey Responses**
 
-## Getting Started
+# Getting Started
 
-**Prerequisites:** [Node.js](https://nodejs.org/) 20.19+ and a MongoDB database (the team's Atlas cluster, or a local `mongod`).
+## Development and Runtime Requirements
 
+### Runtime environments
+
+- **Frontend:** React 19, running in a modern web browser.
+- **Backend:** Node.js 20.19 or newer, with npm. The API uses Express 5 and connects to MongoDB through Mongoose.
+- **Database:** MongoDB Atlas for the shared development database, or a compatible local MongoDB server.
+- **Operating systems:** macOS, Windows, or Linux environments that support the required Node.js and MongoDB versions.
+
+### Frameworks, libraries, and dependencies
+
+Dependencies are declared in the npm package files and lockfiles. Install them through npm rather than installing packages individually.
+
+| Component | Runtime dependencies | Development dependencies |
+|---|---|---|
+| Frontend | `react` `^19.2.8`, `react-dom` `^19.2.8`, `@fontsource-variable/manrope` `^5.3.0`, `@fontsource/jetbrains-mono` `^5.0.9`, `@fontsource/oswald` `^5.0.9`, `jspdf` `^4.2.1`, `jspdf-autotable` `^5.0.9` | `@types/react` `^19.2.18`, `@types/react-dom` `^19.2.7`, `@vitejs/plugin-react` `^6.1.1`, `oxlint` `^1.81.0`, `vite` `^8.3.0` |
+| Backend | `dotenv` `^18.0.8`, `express` `^5.3.0`, `mongoose` `^9.11.2` | `nodemon` `^3.1.14` |
+
+The root npm workspace manages the frontend. The backend has its own `package.json` and lockfile, so install its dependencies separately.
+
+### Software and hardware prerequisites
+
+- Git, Node.js 20.19 or newer, and npm (included with Node.js).
+- A modern browser such as Chrome, Firefox, Safari, or Edge.
+- Access to MongoDB Atlas, or MongoDB Community Server if using a local database.
+- Network access from the backend to MongoDB.
+- No special hardware or GPU is required. The project does not specify minimum CPU, memory, or storage requirements; a standard computer capable of running Node.js is sufficient for development.
+- 
 ### Team setup (shared Atlas database)
 
-Follow these steps once on each computer, in order.
+For first time use follow these steps once on each computer, in order.
 
 **1. Install dependencies.** The root install only covers the front end, so the backend needs its own install:
 
@@ -58,7 +76,7 @@ PORT=5000
 JWT_SECRET=<any long random string>
 ```
 
-- Get the real `MONGODB_URI` from a teammate in a private message. Never commit it or post it in a public channel.
+- The real `MONGODB_URI' is given in the README.txt that was submitted on elearning. This URI should not be shared or committed to github.
 - `JWT_SECRET` can be any long random string, and each person can use their own. One way to generate one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
 **3. Check the connection.**
@@ -68,6 +86,8 @@ npm run backend:test-db
 ```
 
 The shared database is already set up and seeded, so you don't need `backend:setup-db` or `backend:seed`. They are only for a new, empty database. Running them is still safe, because seeding only fills empty collections.
+
+If you have already completed the above steps at least once on the current system, you can skip to step 4 and on.
 
 **4. Start both servers, each in its own terminal, and leave both running:**
 
@@ -128,24 +148,6 @@ The seed's current term is **Fall 2026** (sign-up deadline 2026-09-18 has passed
 ## API
 
 Endpoints, request bodies and status codes: [`backend/README.md`](backend/README.md). They follow the team's API Endpoints doc; the few additions are marked "extension" there.
-
-## Roadmap
-
-**Core**
-- Unified relational data model for teacher profiles, course metadata, and evaluation history
-- Rule engine for evaluation scheduling based on hiring-level rules
-- Focus-area matching algorithm for generating observer lists
-- Assessment workflow state machine (request → accepted → confirmed → observed → submitted)
-- Role-scoped dashboards backed by real data
-- UTD Course Book API integration module
-- UTD NetID login
-
-**Stretch goals** (sequenced by dependency; the workflow state machine is the hook for several of them)
-- Email notifications
-- Workload analytics
-- Role-based access control
-- Exportable reports
-- Calendar integration
 
 ## Contributing
 
