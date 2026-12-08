@@ -84,6 +84,7 @@ router.patch("/:term", requireAc, async (req, res) => {
   if (!Object.keys(updates).length) throw badRequest(`Nothing to update. Allowed fields: ${[...DEADLINES, ...TIMES].join(", ")}.`);
   Object.assign(cycle, updates);
   readDeadlines(presentCycle(cycle.toObject()), false); // re-check ordering with the merged values
+  // Avoid duplicate inbox/email broadcasts when the committee saves unchanged values.
   if (before === JSON.stringify(presentCycle(cycle.toObject()))) return res.json({ data: presentCycle(cycle.toObject()) });
   await cycle.save();
 

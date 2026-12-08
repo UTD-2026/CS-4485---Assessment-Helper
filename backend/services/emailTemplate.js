@@ -1,3 +1,4 @@
+// Map workflow event types to readable subjects while retaining the original inbox message.
 const titles = {
   deadline: 'Evaluation deadlines updated', request: 'Observer request update',
   assignment: 'Observer assignment confirmed', schedule: 'Observation scheduled',
@@ -7,11 +8,13 @@ const titles = {
   committee: 'Committee action required', 'email-test': 'Email notification test',
   due: 'Please sign up for your evaluation',
 };
+// Notification messages may include user-entered reasons; escape them before embedding in HTML.
 const escape = value => String(value || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function emailTemplate(notification, appUrl) {
   const title = titles[notification.type] || 'New notification';
   const url = new URL(appUrl);
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid app URL');
+  // Deadline broadcasts share one test-inbox email, with the participant count included.
   const summary = notification.email_delivery?.summary_count;
   const message = summary ? `${notification.message}\n\nThis deadline update notified ${summary} cycle participant(s). This is one summary email for the test inbox.` : notification.message;
   const footer = `Test copy for ${notification.recipient_email}. All notification emails currently go to the configured UTD test inbox.`;

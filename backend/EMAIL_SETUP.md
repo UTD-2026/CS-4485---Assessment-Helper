@@ -22,7 +22,7 @@ Keep the existing MONGODB_URI, JWT_SECRET and other settings. For local developm
 3. Restart the local backend (`npm run backend:dev`) or save/redeploy the Render backend. Start the local frontend with `npm run dev` if needed.
 4. Sign in as an Assessment Committee member and open **Deadlines → Email notifications**.
 5. Click **Check connection**. This checks reachability and configuration, not whether Brevo accepts the key or sender.
-6. Click **Send test email**. The button queues a real email and an in-app test notification. Tests are limited to one per minute per backend process.
+6. Perform a workflow action, such as sending an observer request. Email copies are queued automatically; there is no test-email button in the interface.
 7. Watch the status refresh, then check your email inbox (including spam) and Brevo transactional logs. `accepted` means Brevo accepted the request; it does not prove delivery.
 8. Perform a workflow action that creates a notification, such as sending observer requests or updating deadlines. Each newly created inbox notification gets an email copy, all routed to the configured test inbox. An action notifying several professors will create several copies.
 
@@ -31,7 +31,7 @@ Keep the existing MONGODB_URI, JWT_SECRET and other settings. For local developm
 - Existing inbox records are not emailed retroactively. Notifications created while email is disabled/incomplete are marked `disabled` and are not sent later.
 - Inbox notification and email queue are saved together in MongoDB. Refreshing the UI does not resend them.
 - The backend atomically claims queued messages, sends them in batches, and checks every 30 seconds. A free Render service processes the queue while running and resumes queued work after waking.
-- API rejections are `failed`. Timeouts/server failures or stale interrupted sends are `uncertain`. Neither is automatically retried, avoiding duplicate email when a request's outcome is unknown. Inspect Brevo logs before manually creating another test.
+- API rejections are `failed`. Timeouts/server failures or stale interrupted sends are `uncertain`. Neither is automatically retried, avoiding duplicate email when a request's outcome is unknown. Inspect Brevo logs before repeating a workflow action.
 - Settings changes that alter the recipient prevent an old queued message from going to a different address.
 - Email failures do not remove inbox notifications or fail the original workflow action.
 - The committee-only panel shows the latest 20 queue entries. Settings/status and test endpoints require authentication and committee membership. Credentials are never returned.

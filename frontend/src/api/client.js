@@ -102,7 +102,6 @@ export const api = {
   unmatched: (term, includeAllDue) => request('GET', `/reports/unmatched-faculty${q({ term, include: includeAllDue ? 'all_due' : undefined })}`),
 
   emailStatus: () => request('GET', '/email/status'),
-  sendTestEmail: () => request('POST', '/email/test', {}),
 
   // 8. Notifications
   notifications: () => request('GET', '/notifications'),

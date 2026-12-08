@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 
+// Committee status panel: automatic workflow events send emails, not this component.
 export default function EmailDeliveryPanel() {
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  // Poll only the protected status endpoint; stop updates when the panel is unmounted.
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -18,15 +20,13 @@ export default function EmailDeliveryPanel() {
     return () => { active = false; clearInterval(timer); };
   }, []);
 
-  const check = async (send = false) => {
+  // Check reachability and configuration without sending an email or validating credentials with Brevo.
+  const check = async () => {
     setBusy(true); setError(''); setMessage('');
     try {
-      const result = send ? await api.sendTestEmail() : await api.emailStatus();
-      if (send) setMessage(result.data.message);
-      else {
-        setStatus(result.data);
-        setMessage(`Backend reached at ${new Date().toLocaleTimeString()}. ${result.data.ready ? 'Email settings are complete. Send a test to verify Brevo.' : 'Email is disabled or settings are incomplete.'}`);
-      }
+      const result = await api.emailStatus();
+      setStatus(result.data);
+      setMessage(`Backend reached at ${new Date().toLocaleTimeString()}. ${result.data.ready ? 'Email settings are complete. Emails are sent automatically when workflow notifications are created.' : 'Email is disabled or settings are incomplete.'}`);
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   };
@@ -38,7 +38,6 @@ export default function EmailDeliveryPanel() {
     {status?.missing.length > 0 && <p className="muted">Fill in backend settings: {status.missing.join(', ')}</p>}
     <div className="row">
       <button className="btn btn-secondary" disabled={busy} onClick={() => check()}>{busy ? 'Working…' : 'Check connection'}</button>
-      <button className="btn btn-primary" disabled={busy || !status?.ready} onClick={() => check(true)}>Send test email</button>
     </div>
     {message && <p role="status">{message}</p>}
     {error && <p role="alert">{error}</p>}

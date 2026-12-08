@@ -20,7 +20,9 @@ async function ensureDueNotification(user) {
     .map(o => o.observation_date || o.observee_signed_date).filter(Boolean);
   const status = dueStatusFor(user, dates, term).status;
   if (!['due', 'overdue'].includes(status)) return;
+// A stable MongoDB ID makes the upsert idempotent across refreshes and server restarts.
   const id = createHash('sha256').update(`due:${term}:${user.email}:${status}`).digest('hex').slice(0, 24);
+  // Insert only once; an existing reminder keeps its original read and email status.
   try {
     await Notification.updateOne({ _id: id }, { $setOnInsert: {
       recipient_email: user.email, type: 'due',
@@ -36,6 +38,7 @@ function createScheduler(check = ensureDueNotification, now = Date.now) {
   const checks = new Map();
   return function schedule(user) {
     if (user.is_ac_member) return;
+    // Repeated inbox polls share pending work, then wait five minutes before checking again.
     const previous = checks.get(user.email);
     if (previous && (previous.running || now() - previous.at < 300000)) return previous.promise;
     if (checks.size >= 1000) {

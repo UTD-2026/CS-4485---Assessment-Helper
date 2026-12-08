@@ -10,6 +10,7 @@ const present = ({ _id, __v, email_delivery, ...n }) => ({ ...n, id: String(_id)
 
 // GET /api/notifications?archived=true|false
 router.get("/", async (req, res) => {
+  // Reminder failures must not delay or break the professor's inbox response.
   require("../services/dueNotification").scheduleDueNotification(req.user);
   const filter = { recipient_email: req.user.email };
   if (req.query.archived !== undefined) filter.archived = req.query.archived === "true";

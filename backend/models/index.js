@@ -151,6 +151,7 @@ const notificationSchema = new Schema({
   type: { type: String, default: "info" },
   read: { type: Boolean, default: false },
   archived: { type: Boolean, default: false },
+  // Persist the email job on its inbox record so refreshes do not recreate delivery work.
   email_delivery: {
     status: { type: String, enum: ['disabled', 'queued', 'sending', 'accepted', 'failed', 'uncertain', 'skipped'] },
     destination: String,
