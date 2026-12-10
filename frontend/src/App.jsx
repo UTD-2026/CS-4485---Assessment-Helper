@@ -1,3 +1,4 @@
+import EmailDeliveryPanel from './components/EmailDeliveryPanel.jsx';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './styles/App.css';
 import FeedbackSurvey from './components/FeedbackSurvey.jsx';
@@ -691,6 +692,7 @@ function AdminDashboard({ user, onLogout, data, globalSignups, globalRequests, g
 
       {activeTab === 'deadlines' && (
         <>
+          <EmailDeliveryPanel />
           <div className="grid grid-260 deadline-grid section-gap-lg">
             <DeadlineCard
               id="deadline-signup" title="Sign-up deadline"
@@ -935,7 +937,7 @@ function ProfessorDashboard({ user, onLogout, data, globalRequests, hasSubmitted
   const surveyDeadlineLabel = globalDeadlines?.survey ? formatDeadline(globalDeadlines.survey, globalDeadlines.surveyTime) : '';
 
   const dynamicSystemNotifs = [];
-  if (isDue && !mySignup) {
+  if (isDue && !mySignup && !(globalNotifications || []).some(n => n.type === 'due' && n.recipientId === user?.professor_id)) {
     dynamicSystemNotifs.push({
       id: 'sys-due', recipientId: user?.professor_id,
       message: `You are ${myStatus.status.toLowerCase()} for an evaluation this cycle. Please sign up a course.`,

@@ -5,10 +5,13 @@ const { Notification } = require("../models");
 const { badRequest, notFound } = require("../middleware/errors");
 
 const router = express.Router();
-const present = ({ _id, __v, ...n }) => ({ ...n, id: String(_id) });
+const present = ({ _id, __v, email_delivery, ...n }) => ({ ...n, id: String(_id),
+  email_status: email_delivery?.status });
 
 // GET /api/notifications?archived=true|false
 router.get("/", async (req, res) => {
+  // Reminder failures must not delay or break the professor's inbox response.
+  require("../services/dueNotification").scheduleDueNotification(req.user);
   const filter = { recipient_email: req.user.email };
   if (req.query.archived !== undefined) filter.archived = req.query.archived === "true";
   const list = await Notification.find(filter).sort({ created_at: 1 }).limit(500).lean();

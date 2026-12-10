@@ -151,10 +151,20 @@ const notificationSchema = new Schema({
   type: { type: String, default: "info" },
   read: { type: Boolean, default: false },
   archived: { type: Boolean, default: false },
+  // Persist the email job on its inbox record so refreshes do not recreate delivery work.
+  email_delivery: {
+    status: { type: String, enum: ['disabled', 'queued', 'sending', 'accepted', 'failed', 'uncertain', 'skipped'] },
+    destination: String,
+    summary_count: Number,
+    claimed_at: Date,
+    message_id: String,
+    error: String,
+  },
   created_at: { type: Date, default: Date.now },
 });
 
 notificationSchema.index({ recipient_email: 1, created_at: -1 });
+notificationSchema.index({ "email_delivery.status": 1, created_at: 1 });
 
 // Rank Change Request (a professor reports a promotion / rank change; the committee approves or rejects it)
 // Status lifecycle: pending -> approved | rejected. Approving updates Professor.hire_level.
